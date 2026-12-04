@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Print & Play - Webshop</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 15px; color: #333; }
+    .producten { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 30px; }
+    .kaart { border: 1px solid #ddd; border-radius: 10px; padding: 16px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between; }
+    .kaart h3 { margin-top: 0; font-size: 1.1rem; }
+    .voorraad { font-size: 0.85rem; color: #666; }
+    .winkelmand { background: #f8f9fa; padding: 20px; border-radius: 10px; border: 1px solid #ddd; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 500px; margin-bottom: 15px; }
+    .form-grid input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; width: 100%; box-sizing: border-box; }
+    .full-width { grid-column: span 2; }
+    button { background: #2ea44f; color: white; border: none; padding: 10px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #2c974b; }
+    button:disabled { background: #aaa; cursor: not-allowed; }
+    .verwijder { background: #d73a49; margin-left: 10px; padding: 4px 8px; font-size: 0.8rem; }
+    #status-bericht { font-weight: bold; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+  <h1>Print & Play Shop</h1>
+
+  <div id="producten-container" class="producten">
+    <p>Producten laden...</p>
+  </div>
+
+  <div class="winkelmand">
+    <h2>Jouw Winkelmand</h2>
+    <ul id="mand-lijst"><li>Je winkelmand is nog leeg.</li></ul>
+    <p><strong>Totaalbedrag: €<span id="totaal-prijs">0,00</span></strong></p>
+
+    <h3>Bezorggegevens</h3>
+    <div class="form-grid">
+      <input type="text" id="voornaam" placeholder="Voornaam" required>
+      <input type="text" id="achternaam" placeholder="Achternaam" required>
+      <input type="email" id="email" placeholder="E-mailadres" class="full-width" required>
+      <input type="text" id="adres" placeholder="Straatnaam + huisnummer" class="full-width" required>
+      <input type="text" id="postcode" placeholder="Postcode (bijv. 2161 AA)" required>
+      <input type="text" id="plaats" placeholder="Woonplaats" required>
+    </div>
+
+    <button id="bestel-knop" onclick="plaatsBestelling()">Bestelling plaatsen</button>
+    <p id="status-bericht"></p>
+  </div>
+
+  <script>
+    let productenLijst = [];
+    let winkelmand = [];
+
+    window.onload = function() {
+      google.script.run
+        .withSuccessHandler(function(data) {
+          productenLijst = data;
+          toonProducten();
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById("producten-container").innerHTML = "<p>Fout bij laden: " + err + "</p>";
+        })
+        .haalProductenOp();
+    };
+
+    function toonProducten() {
+      const container = document.getElementById("producten-container");
+      container.innerHTML = "";
+
+      productenLijst.forEach(prod => {
+        const uitverkocht = prod.voorraad <= 0;
+        const kaart = document.createElement("div");
+        kaart.className = "kaart";
+        kaart.innerHTML = `
+          <div>
+            <h3>${prod.naam}</h3>
+            <p><strong>€${prod.prijs.toFixed(2).replace('.', ',')}</strong></p>
+            <p class="voorraad">Op voorraad: ${prod.voorraad} stuks</p>
+          </div>
+          <button ${uitverkocht ? "disabled" : ""} onclick="voegToe('${prod.id}')">
+            ${uitverkocht ? "Uitverkocht" : "In winkelmand"}
+          </button>
+        `;
+        container.appendChild(kaart);
+      });
+    }
+
+    function voegToe(productId) {
+      const product = productenLijst.find(p => p.id === productId);
+      const bestaand = winkelmand.find(item => item.id === productId);
+
+      if (bestaand) {
+        if (bestaand.aantal < product.voorraad) {
+          bestaand.aantal++;
+        } else {
+          alert("Niet meer voorraad beschikbaar van dit product!");
+        }
+      } else {
+        winkelmand.push({ id: product.id, naam: product.naam, prijs: product.prijs, aantal: 1 });
+      }
+      updateWinkelmand();
+    }
+
+    function verwijderItem(index) {
+      winkelmand.splice(index, 1);
+      updateWinkelmand();
+    }
+
+    function updateWinkelmand() {
+      const lijst = document.getElementById("mand-lijst");
+      const totaalEl = document.getElementById("totaal-prijs");
+      lijst.innerHTML = "";
+      let totaal = 0;
+
+      if (winkelmand.length === 0) {
+        lijst.innerHTML = "<li>Je winkelmand is nog leeg.</li>";
+      } else {
+        winkelmand.forEach((item, index) => {
+          totaal += item.prijs * item.aantal;
+          const li = document.createElement("li");
+          li.innerHTML = `${item.naam} (${item.aantal}x) — €${(item.prijs * item.aantal).toFixed(2).replace('.', ',')} 
+                          <button class="verwijder" onclick="verwijderItem(${index})">Verwijder</button>`;
+          lijst.appendChild(li);
+        });
+      }
+
+      totaalEl.textContent = totaal.toFixed(2).replace('.', ',');
+    }
+
+    function plaatsBestelling() {
+      const klant = {
+        voornaam: document.getElementById("voornaam").value.trim(),
+        achternaam: document.getElementById("achternaam").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        adres: document.getElementById("adres").value.trim(),
+        postcode: document.getElementById("postcode").value.trim(),
+        plaats: document.getElementById("plaats").value.trim()
+      };
+
+      const status = document.getElementById("status-bericht");
+      const knop = document.getElementById("bestel-knop");
+
+      if (winkelmand.length === 0) {
+        status.textContent = "Voeg eerst minstens één product toe aan je winkelmand.";
+        return;
+      }
+      if (!klant.voornaam || !klant.achternaam || !klant.email || !klant.adres || !klant.postcode || !klant.plaats) {
+        status.textContent = "Vul alle bezorggegevens in.";
+        return;
+      }
+
+      knop.disabled = true;
+      status.textContent = "Bestelling wordt verwerkt...";
+
+      google.script.run
+        .withSuccessHandler(function() {
+          status.textContent = "Bedankt! Je bestelling is opgeslagen in de database.";
+          winkelmand = [];
+          updateWinkelmand();
+          knop.disabled = false;
+          google.script.run.withSuccessHandler(function(data) {
+            productenLijst = data;
+            toonProducten();
+          }).haalProductenOp();
+        })
+        .withFailureHandler(function(err) {
+          status.textContent = "Fout bij opslaan: " + err;
+          knop.disabled = false;
+        })
+        .verwerkBestelling(klant, winkelmand);
+    }
+  </script>
+
+</body>
+</html>

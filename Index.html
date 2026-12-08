@@ -6,7 +6,7 @@
   <title>Print & Play - Webshop</title>
   <style>
     body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 15px; color: #333; }
-    .producten { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 30px; }
+    .producten { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
     .kaart { border: 1px solid #ddd; border-radius: 10px; padding: 16px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between; }
     .kaart h3 { margin-top: 0; font-size: 1.1rem; }
     .voorraad { font-size: 0.85rem; color: #666; }
@@ -16,14 +16,41 @@
     .full-width { grid-column: span 2; }
     button { background: #2ea44f; color: white; border: none; padding: 10px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; }
     button:hover { background: #2c974b; }
-    button:disabled { background: #aaa; cursor: not-allowed; }
+    button:disabled { background: #e0e0e0; color: #777; cursor: not-allowed; }
+    
+    /* Grijze stijl voor uitverkocht, maar wel klikbaar voor de rode melding */
+    button.knop-uitverkocht { background: #e0e0e0; color: #666; }
+    button.knop-uitverkocht:hover { background: #d5d5d5; }
+
     .verwijder { background: #d73a49; margin-left: 10px; padding: 4px 8px; font-size: 0.8rem; }
-    #status-bericht { font-weight: bold; margin-top: 12px; }
+
+    /* STRAKKE INLINE MELDINGSBALK IN DE PAGINA */
+    .melding-balk {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-weight: 500;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .melding-balk.zichtbaar { display: flex; }
+    .melding-succes { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .melding-waarschuwing { background-color: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .melding-fout { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .sluit-knop { background: none; border: none; color: inherit; font-size: 1.2rem; cursor: pointer; padding: 0 4px; }
+    .sluit-knop:hover { background: none; opacity: 0.7; }
   </style>
 </head>
 <body>
 
   <h1>Print & Play Shop</h1>
+
+  <!-- Strakke meldingsbalk direct onder de titel -->
+  <div id="melding-box" class="melding-balk">
+    <span id="melding-tekst"></span>
+    <button class="sluit-knop" onclick="verbergMelding()">&times;</button>
+  </div>
 
   <div id="producten-container" class="producten">
     <p>Producten laden...</p>
@@ -45,12 +72,39 @@
     </div>
 
     <button id="bestel-knop" onclick="plaatsBestelling()">Bestelling plaatsen</button>
-    <p id="status-bericht"></p>
   </div>
 
   <script>
     let productenLijst = [];
     let winkelmand = [];
+    let meldingTimer;
+    let laatsteBasisMelding = "";
+    let meldingTeller = 1;
+
+    function toonMelding(tekst, type) {
+      const box = document.getElementById("melding-box");
+      const tekstEl = document.getElementById("melding-tekst");
+
+      // Als dezelfde melding al zichtbaar is, tel dan gewoon door i.p.v. een nieuwe popup te maken
+      if (box.classList.contains("zichtbaar") && laatsteBasisMelding === tekst) {
+        meldingTeller++;
+        tekstEl.textContent = `${tekst} (${meldingTeller}x)`;
+      } else {
+        laatsteBasisMelding = tekst;
+        meldingTeller = 1;
+        box.className = "melding-balk zichtbaar melding-" + type;
+        tekstEl.textContent = tekst;
+      }
+
+      clearTimeout(meldingTimer);
+      meldingTimer = setTimeout(verbergMelding, 4000);
+    }
+
+    function verbergMelding() {
+      document.getElementById("melding-box").className = "melding-balk";
+      laatsteBasisMelding = "";
+      meldingTeller = 1;
+    }
 
     window.onload = function() {
       google.script.run
@@ -59,7 +113,8 @@
           toonProducten();
         })
         .withFailureHandler(function(err) {
-          document.getElementById("producten-container").innerHTML = "<p>Fout bij laden: " + err + "</p>";
+          document.getElementById("producten-container").innerHTML = "<p>Kon producten niet laden.</p>";
+          toonMelding("Fout bij ophalen van producten: " + err, "fout");
         })
         .haalProductenOp();
     };
@@ -69,7 +124,10 @@
       container.innerHTML = "";
 
       productenLijst.forEach(prod => {
-        const uitverkocht = prod.voorraad <= 0;
+        const inMand = winkelmand.find(item => item.id === prod.id);
+        const aantalInMand = inMand ? inMand.aantal : 0;
+        const nietBeschikbaar = prod.voorraad <= 0 || aantalInMand >= prod.voorraad;
+
         const kaart = document.createElement("div");
         kaart.className = "kaart";
         kaart.innerHTML = `
@@ -78,8 +136,8 @@
             <p><strong>€${prod.prijs.toFixed(2).replace('.', ',')}</strong></p>
             <p class="voorraad">Op voorraad: ${prod.voorraad} stuks</p>
           </div>
-          <button ${uitverkocht ? "disabled" : ""} onclick="voegToe('${prod.id}')">
-            ${uitverkocht ? "Uitverkocht" : "In winkelmand"}
+          <button class="${nietBeschikbaar ? "knop-uitverkocht" : ""}" onclick="voegToe('${prod.id}')">
+            ${nietBeschikbaar ? "Uitverkocht!" : "In winkelmand"}
           </button>
         `;
         container.appendChild(kaart);
@@ -90,21 +148,29 @@
       const product = productenLijst.find(p => p.id === productId);
       const bestaand = winkelmand.find(item => item.id === productId);
 
+      // Als voorraad 0 is of max al in winkelmand zit -> rode melding die doortelt
+      if (product.voorraad <= 0 || (bestaand && bestaand.aantal >= product.voorraad)) {
+        toonMelding(`Sorry, ${product.naam} is uitverkocht!`, "fout");
+        return;
+      }
+
       if (bestaand) {
-        if (bestaand.aantal < product.voorraad) {
-          bestaand.aantal++;
-        } else {
-          alert("Niet meer voorraad beschikbaar van dit product!");
-        }
+        bestaand.aantal++;
+        toonMelding(`${product.naam} toegevoegd aan je winkelmand (${bestaand.aantal}x).`, "succes");
       } else {
         winkelmand.push({ id: product.id, naam: product.naam, prijs: product.prijs, aantal: 1 });
+        toonMelding(`${product.naam} toegevoegd aan je winkelmand.`, "succes");
       }
       updateWinkelmand();
+      toonProducten();
     }
 
     function verwijderItem(index) {
+      const naam = winkelmand[index].naam;
       winkelmand.splice(index, 1);
       updateWinkelmand();
+      toonProducten();
+      toonMelding(`${naam} verwijderd uit je winkelmand.`, "waarschuwing");
     }
 
     function updateWinkelmand() {
@@ -138,35 +204,37 @@
         plaats: document.getElementById("plaats").value.trim()
       };
 
-      const status = document.getElementById("status-bericht");
       const knop = document.getElementById("bestel-knop");
 
       if (winkelmand.length === 0) {
-        status.textContent = "Voeg eerst minstens één product toe aan je winkelmand.";
+        toonMelding("Je winkelmand is nog leeg. Kies eerst een product.", "waarschuwing");
         return;
       }
       if (!klant.voornaam || !klant.achternaam || !klant.email || !klant.adres || !klant.postcode || !klant.plaats) {
-        status.textContent = "Vul alle bezorggegevens in.";
+        toonMelding("Vul alle bezorggegevens in voordat je bestelt.", "waarschuwing");
         return;
       }
 
       knop.disabled = true;
-      status.textContent = "Bestelling wordt verwerkt...";
+      knop.textContent = "Bezig met verwerken...";
 
       google.script.run
         .withSuccessHandler(function() {
-          status.textContent = "Bedankt! Je bestelling is opgeslagen in de database.";
+          toonMelding("Bedankt! Je bestelling is opgeslagen in onze database.", "succes");
           winkelmand = [];
           updateWinkelmand();
           knop.disabled = false;
+          knop.textContent = "Bestelling plaatsen";
+          
           google.script.run.withSuccessHandler(function(data) {
             productenLijst = data;
             toonProducten();
           }).haalProductenOp();
         })
         .withFailureHandler(function(err) {
-          status.textContent = "Fout bij opslaan: " + err;
+          toonMelding("Er ging iets mis bij het opslaan: " + err, "fout");
           knop.disabled = false;
+          knop.textContent = "Bestelling plaatsen";
         })
         .verwerkBestelling(klant, winkelmand);
     }

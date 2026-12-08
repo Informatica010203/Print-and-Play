@@ -15,5 +15,5 @@
 
 ## Code en demo
 - [Broncode](https://github.com/Informatica010203/Print-and-Play)
-- [Open de demo]([https://JULLIE-DEMO](https://script.google.com/a/macros/fiorettileerling.nl/s/AKfycbw-N5fg51bM__Ep3KIKR-NCioQLsbRerz0zKgMFQ-ioTi5G_DsRd4drqoX5vOa9TkWVTw/exec))
+- [Open de demo](https://script.google.com/a/macros/fiorettileerling.nl/s/AKfycbw-N5fg51bM__Ep3KIKR-NCioQLsbRerz0zKgMFQ-ioTi5G_DsRd4drqoX5vOa9TkWVTw/exec)
 - [Spreadsheet database] https://docs.google.com/spreadsheets/d/1VmjT3xUt-IxyR8EpK_F119ItcQiPWqsBgIu2ocyn-6Y/edit?gid=0#gid=0

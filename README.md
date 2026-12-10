@@ -3,7 +3,7 @@
 Een online webshop voor 3D-geprinte fidgets (**Print & Play**), gekoppeld aan een geautomatiseerd Google Spreadsheet-database via Google Apps Script. Klanten kunnen de actuele voorraden bekijken, producten aan hun winkelmand toevoegen en een bestelling plaatsen die direct wordt verwerkt in de administratie.
 
 ## Klantwens
-Ons bedrijf is opgericht voor kinderen en hun oudersDe klant is kinderen of ouders van de kinderen, Deze klanten willen fidget toys kopen. Zij moeten het in een winkelmand kunnen stoppen en de bestelling plaatsen.
+Onze webshop is gericht op ouders van kinderen die graag 3D geprinte fidgets willen hebben. De klant moet kunnen bestellen en uitkiezen welke producten hij/zij wilt bestellen.
 
 ## Hoofdissues
 - [D) Klantvraag en ontwerp](https://github.com/Informatica010203/Print-and-Play/issues/8#issue-6643112422)

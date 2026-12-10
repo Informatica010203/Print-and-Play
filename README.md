@@ -1,7 +1,9 @@
-\# [Print & Play]
+\# [Print & Play] - Webshop & Bestelsysteem (SE 2)
+
+Een online webshop voor 3D-geprinte fidgets (**Print & Play**), gekoppeld aan een geautomatiseerd Google Spreadsheet-database via Google Apps Script. Klanten kunnen de actuele voorraden bekijken, producten aan hun winkelmand toevoegen en een bestelling plaatsen die direct wordt verwerkt in de administratie.
 
 ## Klantwens
-[Wie is de klant en wat wil die kunnen doen?] De klant is kinderen of ouders van de kinderen, Deze klanten willen fidget toys kopen. Zij moeten het in een winkelmand kunnen stoppen en de bestelling plaatsen.
+Ons bedrijf is opgericht voor kinderen en hun oudersDe klant is kinderen of ouders van de kinderen, Deze klanten willen fidget toys kopen. Zij moeten het in een winkelmand kunnen stoppen en de bestelling plaatsen.
 
 ## Hoofdissues
 - [D) Klantvraag en ontwerp](https://github.com/Informatica010203/Print-and-Play/issues/8#issue-6643112422)
@@ -10,8 +12,8 @@
 - [M) Uitleg en samenwerking](https://github.com/Informatica010203/Print-and-Play/issues/11#issue-6643223194)
 
 ## Zo gebruik je het
-1. [Waar begin je?] Je begint op de website, klikt daar op een knop.
-2. [Wat doe je en wat zie je daarna?] Als je op de knop heb geklikt ga je naar een andere pagina en daar kan je je gegevens invullen en wat bestellen.
+1. Je begint door het openen van de demolink hieronder (inloggen met een schoolaccount is hiervoor nodig.) Vervolgens kies je één of meerdere producten uit het overzicht en klik je op **In winkelmand**, *Let op:* Zodra de maxmimale voorraad van een product in je winkelmand zit, verandert de knop automatisch naar **Uitverkocht!** en verschijnt bij extra klikken een rode meldingsbalk met teller. Vul onderaan bij **Bezorggegevens je naam, e-mailadres en adresgegevens in. Klik op **Bestelling plaatsen**. De bestelling wordt opgeslagen in de database en de voorraad op de pagina wordt automatisch bijgewerkt.
+2. Vervolgens kies je één of meerdere producten uit het overzicht en klik je op **In winkelmand**, *Let op:* Zodra de maxmimale voorraad van een product in je winkelmand zit, verandert de knop automatisch naar **Uitverkocht!** en verschijnt bij extra klikken een rode meldingsbalk met teller. Vul onderaan bij **Bezorggegevens je naam, e-mailadres en adresgegevens in. Klik op **Bestelling plaatsen**. De bestelling wordt opgeslagen in de database en de voorraad op de pagina wordt automatisch bijgewerkt.
 
 ## Code en demo
 - [Broncode](https://github.com/Informatica010203/Print-and-Play)

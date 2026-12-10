@@ -1,4 +1,4 @@
-#[Print & Play] - Webshop & Bestelsysteem (SE 2)
+# [Print & Play] - Webshop & Bestelsysteem (SE 2)
 
 Een online webshop voor 3D-geprinte fidgets (**Print & Play**), gekoppeld aan een geautomatiseerd Google Spreadsheet-database via Google Apps Script. Klanten kunnen de actuele voorraden bekijken, producten aan hun winkelmand toevoegen en een bestelling plaatsen die direct wordt verwerkt in de administratie.
 
